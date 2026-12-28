@@ -134,8 +134,8 @@ public final class Beans {
     public static void setProperty(final Object target, final String propName, final Class<?> propType,
             final Object propValue) throws Exception {
         // Sanity checks
-        if (Objects.isNull(propValue)) {
-            return; // Skip Setter if property value is NULL
+        if (shouldSkipPropertyValue(propType, propValue)) {
+            return; // Skip Setter if property value is NULL, or a blank cell for non-text types
         }
 
         // Convert the specified value to the required type
@@ -183,6 +183,9 @@ public final class Beans {
 
         // Property Type
         final Class<?> propType = descriptor.getPropertyType();
+        if (shouldSkipPropertyValue(propType, propValue)) {
+            return; // Skip Setter if property value is a blank cell for non-text types
+        }
 
         //
         // Handle Date/Time/Duration Cases
@@ -260,6 +263,26 @@ public final class Beans {
         }
 
         //
+    }
+
+
+    /**
+     * Skip {@code null} always. Skip blank Strings only when the destination type cannot store empty
+     * text (e.g. {@link java.math.BigDecimal}); {@link String} and other {@link CharSequence} types
+     * still receive the blank value.
+     */
+    private static boolean shouldSkipPropertyValue(final Class<?> propType, final Object propValue) {
+        if (Objects.isNull(propValue)) {
+            return true;
+        }
+        if (!(propValue instanceof String) || !Strings.isBlank((String) propValue)) {
+            return false;
+        }
+        return !isTextType(propType);
+    }
+
+    private static boolean isTextType(final Class<?> propType) {
+        return Objects.nonNull(propType) && CharSequence.class.isAssignableFrom(propType);
     }
 
 }
