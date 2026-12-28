@@ -134,8 +134,8 @@ public final class Beans {
     public static void setProperty(final Object target, final String propName, final Class<?> propType,
             final Object propValue) throws Exception {
         // Sanity checks
-        if (Objects.isNull(propValue)) {
-            return; // Skip Setter if property value is NULL
+        if (isUnsetPropertyValue(propValue)) {
+            return; // Skip Setter if property value is NULL or a blank cell
         }
 
         // Convert the specified value to the required type
@@ -171,8 +171,8 @@ public final class Beans {
     public static void setProperty(final Object target, final String propName, final Object propValue,
             final String format, final DateTimeType dateTimeType) throws Exception {
         // Sanity checks
-        if (Objects.isNull(propValue)) {
-            return; // Skip Setter if property value is NULL
+        if (isUnsetPropertyValue(propValue)) {
+            return; // Skip Setter if property value is NULL or a blank cell
         }
 
         // Calculate the property type
@@ -260,6 +260,16 @@ public final class Beans {
         }
 
         //
+    }
+
+
+    // Empty Excel cells are often an empty/blank String. Commons BeanUtils converters such as
+    // BigDecimal throw ConversionException ("No value specified") for those values.
+    private static boolean isUnsetPropertyValue(final Object propValue) {
+        if (Objects.isNull(propValue)) {
+            return true;
+        }
+        return (propValue instanceof String) && Strings.isBlank((String) propValue);
     }
 
 }
