@@ -79,6 +79,36 @@ public class BeansTest {
         Assert.assertEquals(new BigDecimal("99.50"), bean.getAmount());
     }
 
+    @Test
+    public void test_setProperty_string_blank_value_is_assigned() throws Exception {
+        final AmountBean bean = new AmountBean();
+        bean.setName("placeholder");
+
+        Beans.setProperty(bean, "name", "   ", null, DateTimeType.NONE);
+
+        Assert.assertEquals("   ", bean.getName());
+    }
+
+    @Test
+    public void test_setProperty_string_empty_value_is_assigned() throws Exception {
+        final AmountBean bean = new AmountBean();
+        bean.setName("placeholder");
+
+        Beans.setProperty(bean, "name", "", null, DateTimeType.NONE);
+
+        Assert.assertEquals("", bean.getName());
+    }
+
+    @Test
+    public void test_setProperty_string_typed_empty_value_is_assigned() throws Exception {
+        final AmountBean bean = new AmountBean();
+        bean.setName("placeholder");
+
+        Beans.setProperty(bean, "name", String.class, "");
+
+        Assert.assertEquals("", bean.getName());
+    }
+
 
     // Test Bean
     // ------------------------------------------------------------------------
